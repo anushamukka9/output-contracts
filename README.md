@@ -162,11 +162,19 @@ output with a declared secret, a phone number, and an API key in it.
 - Validation deep-copies and walks the payload twice. Fine per tool
   call, not built for bulk ETL.
 
-## Companion
+## Part of a small suite
 
-[llm-sentinel](https://github.com/anushamukka9/llm-sentinel) guards
-prompts going in. This guards tool outputs going out. Together they
-cover both sides of the model.
+This is one of a small suite of agent security tools I build and maintain. Each one covers a different part of an agent system, and they are designed to work on their own or together:
+
+- [llm-sentinel](https://github.com/anushamukka9/llm-sentinel) guards prompts going in.
+- [mcp-audit](https://github.com/anushamukka9/mcp-audit) audits MCP server surfaces.
+- [rag-canary](https://github.com/anushamukka9/rag-canary) plants canary tokens in RAG corpora and watches retrieval for leaks.
+- [agent-policy-kit](https://github.com/anushamukka9/agent-policy-kit) decides what agents may do, as policy you can test.
+- [agent-audit](https://github.com/anushamukka9/agent-audit) keeps the tamper-evident record of what an agent did.
+- [agent-scopes](https://github.com/anushamukka9/agent-scopes) issues short-lived, task-scoped credentials.
+- [agent-redteam](https://github.com/anushamukka9/agent-redteam) runs adversarial checks against agents.
+- [ai-bom](https://github.com/anushamukka9/ai-bom) inventories what an agent is made of.
+- [agent-threat-model](https://github.com/anushamukka9/agent-threat-model) threat-models an agent system before you build it.
 
 ## Contributing
 
