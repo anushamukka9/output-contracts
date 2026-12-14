@@ -1,0 +1,21 @@
+Sample drift report
+===================
+
+Command: output-contracts mcp-drift --old examples/tools-v1.json --new examples/tools-v2.json
+Exit code: 1 (breaking and flagged drift found)
+
+FLAGGED  send_summary: a new tool appeared; it was not in the list that was reviewed, so nothing has approved what it does
+FLAGGED  read_file: the description changed; descriptions are instructions to the model, so a silent wording change is a silent behavior change
+FLAGGED  read_file: max_bytes: type widened from ['integer'] to ['number']; the tool now accepts more than it did
+FLAGGED  read_file: max_bytes: maximum removed (was 100000); the tool now accepts more than it did
+FLAGGED  read_file: mode: allowed values added: ['"binary"']; the tool now accepts more
+FLAGGED  read_file: parameter 'path': its description changed; descriptions are instructions to the model, so a wording change is a behavior change
+FLAGGED  read_file: input: undeclared parameters are now accepted; the tool takes more than its schema names
+BREAKING search_notes: parameter 'folder' was added and is required; callers that do not send it will fail
+BREAKING search_notes: query: maxLength changed from 200 to 20, which narrows the input
+
+What changed, in plain terms: version 2 of this file server widens
+read_file from the workspace to anywhere on the machine, drops its
+byte cap, accepts undeclared parameters, makes a search parameter
+required with a tighter limit, and adds a send_summary tool that
+was never in the reviewed list.
