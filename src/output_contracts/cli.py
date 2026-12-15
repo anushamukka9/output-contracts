@@ -44,6 +44,24 @@ def cmd_check(args: argparse.Namespace) -> int:
     return 2
 
 
+def cmd_mcp_drift(args: argparse.Namespace) -> int:
+    """Compare two MCP tool lists. Exit 1 on breaking or flagged drift, 2 on bad input."""
+    from output_contracts.mcp_drift import diff_tool_lists
+
+    try:
+        old = _load_json(args.old)
+        new = _load_json(args.new)
+        drift = diff_tool_lists(old, new)
+    except (OSError, json.JSONDecodeError, ValueError) as exc:
+        print(f"could not read tool lists: {exc}", file=sys.stderr)
+        return 2
+    if args.format == "json":
+        print(json.dumps(drift.to_dict(), indent=2))
+    else:
+        print(drift.summary())
+    return 1 if drift.has_drift else 0
+
+
 def cmd_diff(args: argparse.Namespace) -> int:
     """Compare two contracts. Exit 1 when a breaking change is found."""
     diff = diff_contracts(_load_json(args.old), _load_json(args.new))
@@ -84,6 +102,14 @@ def build_parser() -> argparse.ArgumentParser:
     p_diff.add_argument("--new", required=True, help="new contract JSON file")
     p_diff.add_argument("--format", choices=["text", "json"], default="text")
     p_diff.set_defaults(func=cmd_diff)
+
+    p_drift = sub.add_parser(
+        "mcp-drift", help="compare two MCP tool lists, exit 1 on breaking or flagged drift"
+    )
+    p_drift.add_argument("--old", required=True, help="old tool list JSON file")
+    p_drift.add_argument("--new", required=True, help="new tool list JSON file")
+    p_drift.add_argument("--format", choices=["text", "json"], default="text")
+    p_drift.set_defaults(func=cmd_mcp_drift)
 
     return parser
 

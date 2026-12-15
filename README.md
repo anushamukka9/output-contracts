@@ -129,6 +129,27 @@ See [docs/diff.md](docs/diff.md) for the full rule list and
 [examples/contract_diff.py](examples/contract_diff.py) for a runnable
 walkthrough.
 
+## MCP tool-description drift
+
+The same idea, one layer up. An MCP server tells the model what it
+can do through its tool list, and that list changes silently when the
+server updates: a new tool appears, a description starts asking for
+more, a parameter accepts much more than it used to. Compare two
+versions of the list and see the drift before you accept it.
+
+```bash
+output-contracts mcp-drift --old tools-v1.json --new tools-v2.json
+# FLAGGED  send_summary: a new tool appeared; it was not in the list that was reviewed
+# exit code 1 when a breaking or flagged change is found, so CI can gate on it
+```
+
+Removed tools and required parameters are breaking. New tools,
+widened parameter types, and changed descriptions are flagged: they
+cannot break a caller, which is exactly why they pass silently
+without a check. See [docs/mcp-drift.md](docs/mcp-drift.md),
+[examples/mcp_tool_drift.py](examples/mcp_tool_drift.py), and the
+sample report in [examples/mcp-drift-report.txt](examples/mcp-drift-report.txt).
+
 ## CLI
 
 ```bash
@@ -136,6 +157,7 @@ output-contracts validate --contract contract.json --input output.json
 output-contracts redact --input output.json --style partial
 output-contracts check --contract contract.json --input output.json   # CI mode: exit 2 on invalid
 output-contracts diff --old v1.json --new v2.json                     # exit 1 on breaking changes
+output-contracts mcp-drift --old tools-v1.json --new tools-v2.json    # exit 1 on drift
 ```
 
 ## Benchmarks
@@ -161,6 +183,9 @@ output with a declared secret, a phone number, and an API key in it.
 - `any_of` failures report one error, not the per-option detail.
 - Validation deep-copies and walks the payload twice. Fine per tool
   call, not built for bulk ETL.
+- The drift check reads the advertised tool list only. A server that
+  changes its behavior behind unchanged descriptions produces a clean
+  report. See [docs/mcp-drift.md](docs/mcp-drift.md).
 
 ## Part of a small suite
 
